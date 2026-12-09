@@ -226,12 +226,12 @@
       <p id="statisticsSummary"></p>
       <div class="table-scroll">
         <table aria-label="Eredmények feladattípusonként">
-          <thead><tr><th>Feladattípus</th><th>Helyes / összes</th><th>Találati arány</th><th>Legjobb sorozat</th></tr></thead>
+          <thead><tr><th>Feladattípus</th><th>Helyes / összes</th><th>Elsőre helyes</th><th>Találati arány</th><th>Legjobb sorozat</th></tr></thead>
           <tbody id="statisticsRows"></tbody>
         </table>
       </div>
       <button type="button" id="downloadStatistics">Eredmények letöltése (TXT)</button>
-      <p>A letöltött jelentést elküldheted a szülődnek. Minden ellenőrzés egy próbálkozásnak számít, a javítások is, kivéve a megoldás felfedése után.</p>
+      <p>A letöltött jelentést elküldheted a szülődnek. Minden ellenőrzés egy próbálkozásnak számít, a javítások is, kivéve a megoldás felfedése után. Az elsőre helyes válaszokat csak ennek a számlálónak a bevezetése óta számoljuk; a korábbi eredmények megmaradnak.</p>
     </details>
   </section>
   <p class="storage-notice" id="storageNotice" role="alert"></p>
@@ -522,6 +522,78 @@
         ["Der Kurs beginnt um 16 Uhr.", "", "Richtig", ""],
         ["Nora muss eigene Kletterschuhe mitbringen.", "", "Falsch", ""]
       ]
+    },
+    {
+      passage: "Paul spielt jeden Dienstag und Donnerstag Fußball. Am Samstag hat seine Mannschaft gegen eine andere Schule gespielt. Das Spiel hat um zehn Uhr begonnen und Paul hat ein Tor geschossen. Seine Mannschaft hat 2:1 gewonnen.",
+      exercise: [
+        ["Paul spielt zweimal pro Woche Fußball.", "", "Richtig", ""],
+        ["Das Spiel am Samstag hat um elf Uhr begonnen.", "", "Falsch", ""],
+        ["Paul hat ein Tor geschossen.", "", "Richtig", ""],
+        ["Pauls Mannschaft hat das Spiel verloren.", "", "Falsch", ""]
+      ]
+    },
+    {
+      passage: "Am Sonntag sind Emma und ihr Vater mit dem Fahrrad zum See gefahren. Die Fahrt hat eine Stunde gedauert. Am See haben sie eine Pause gemacht und Äpfel gegessen. Weil das Wasser zu kalt war, sind sie nicht geschwommen.",
+      exercise: [
+        ["Emma ist mit ihrem Vater zum See gefahren.", "", "Richtig", ""],
+        ["Die Fahrt zum See hat zwei Stunden gedauert.", "", "Falsch", ""],
+        ["Am See haben sie Äpfel gegessen.", "", "Richtig", ""],
+        ["Sie sind im See geschwommen.", "", "Falsch", ""]
+      ]
+    },
+    {
+      passage: "Sophie geht seit drei Monaten zum Basketballtraining. Ihre Freundin Lara trainiert auch dort. Das Training findet mittwochs in der Sporthalle statt. Nächste Woche gibt es kein Training, weil die Halle geschlossen ist.",
+      exercise: [
+        ["Sophie spielt seit drei Jahren Basketball.", "", "Falsch", ""],
+        ["Lara trainiert mit Sophie.", "", "Richtig", ""],
+        ["Das Training findet mittwochs draußen statt.", "", "Falsch", ""],
+        ["Nächste Woche ist die Sporthalle geschlossen.", "", "Richtig", ""]
+      ]
+    },
+    {
+      passage: "Im Winter fährt Jonas mit seiner Familie in die Berge. Seine Eltern fahren Ski, aber Jonas lernt Snowboard fahren. Jeden Vormittag besucht er einen Kurs. Nachmittags trinken alle zusammen heißen Tee im Hotel.",
+      exercise: [
+        ["Jonas fährt im Winter ans Meer.", "", "Falsch", ""],
+        ["Seine Eltern fahren Ski.", "", "Richtig", ""],
+        ["Jonas besucht den Snowboardkurs am Nachmittag.", "", "Falsch", ""],
+        ["Die Familie trinkt nachmittags Tee im Hotel.", "", "Richtig", ""]
+      ]
+    },
+    {
+      passage: "Am Freitag wollte Ali im Park joggen. Es hat aber stark geregnet, deshalb ist er ins Schwimmbad gegangen. Dort ist er eine halbe Stunde geschwommen. Danach hat er zu Hause seine Hausaufgaben gemacht.",
+      exercise: [
+        ["Ali wollte im Park joggen.", "", "Richtig", ""],
+        ["Wegen des Regens ist er im Park geblieben.", "", "Falsch", ""],
+        ["Ali ist eine halbe Stunde geschwommen.", "", "Richtig", ""],
+        ["Seine Hausaufgaben hat er im Schwimmbad gemacht.", "", "Falsch", ""]
+      ]
+    },
+    {
+      passage: "Die Klasse 7b besucht am Mittwoch eine Eishalle. Der Bus fährt um neun Uhr vor der Schule ab. Die Kinder können Schlittschuhe in der Halle ausleihen. Ihre Lehrerin Frau Braun kommt mit, aber Herr Klein bleibt in der Schule.",
+      exercise: [
+        ["Die Klasse besucht am Mittwoch eine Eishalle.", "", "Richtig", ""],
+        ["Der Bus fährt um acht Uhr ab.", "", "Falsch", ""],
+        ["Die Kinder können Schlittschuhe ausleihen.", "", "Richtig", ""],
+        ["Herr Klein fährt mit in die Eishalle.", "", "Falsch", ""]
+      ]
+    },
+    {
+      passage: "Mila reitet jeden Samstag auf einem Bauernhof. Ihr Lieblingspferd heißt Luna und ist braun. Vor dem Reiten putzt Mila das Pferd. Nach dem Kurs hilft sie beim Füttern und fährt dann mit dem Bus nach Hause.",
+      exercise: [
+        ["Mila reitet jeden Sonntag.", "", "Falsch", ""],
+        ["Luna ist ein braunes Pferd.", "", "Richtig", ""],
+        ["Mila putzt Luna erst nach dem Reiten.", "", "Falsch", ""],
+        ["Nach dem Kurs hilft Mila beim Füttern.", "", "Richtig", ""]
+      ]
+    },
+    {
+      passage: "Letzten Monat hat Tom mit seiner Schwester Tischtennis ausprobiert. Zuerst hat seine Schwester ihm die Regeln erklärt. Danach haben sie eine Stunde gespielt. Tom hat kein Spiel gewonnen, aber es hat ihm trotzdem Spaß gemacht.",
+      exercise: [
+        ["Tom hat Tischtennis mit seinem Bruder ausprobiert.", "", "Falsch", ""],
+        ["Seine Schwester hat ihm zuerst die Regeln erklärt.", "", "Richtig", ""],
+        ["Sie haben drei Stunden gespielt.", "", "Falsch", ""],
+        ["Tom hat kein Spiel gewonnen.", "", "Richtig", ""]
+      ]
     }
   ];
 
@@ -549,6 +621,66 @@
       "B: Sehr schön, wir sind lange gewandert.",
       "A: Habt ihr unterwegs auch ein Picknick gemacht?",
       "B: Ja, wir haben am See gegessen."
+    ],
+    [
+      "A: Spielst du heute nach der Schule Fußball?",
+      "B: Ja, wir spielen um vier Uhr auf dem Sportplatz.",
+      "A: Darf ich auch mitspielen?",
+      "B: Natürlich, bring bitte deine Sportschuhe mit."
+    ],
+    [
+      "A: Wie war das Basketballspiel gestern?",
+      "B: Spannend! Unsere Mannschaft hat knapp gewonnen.",
+      "A: Wie viele Punkte hast du gemacht?",
+      "B: Ich habe zehn Punkte erzielt."
+    ],
+    [
+      "A: Wann beginnt dein Volleyballtraining?",
+      "B: Jeden Dienstag um sechs Uhr.",
+      "A: Wo trainiert eure Mannschaft?",
+      "B: In der Sporthalle neben der Schule."
+    ],
+    [
+      "A: Möchtest du am Sonntag mit mir Rad fahren?",
+      "B: Ja, wohin fahren wir?",
+      "A: Zum See. Dort können wir eine Pause machen.",
+      "B: Super, ich nehme meinen Helm und etwas Wasser mit."
+    ],
+    [
+      "A: Warst du schon einmal in der Kletterhalle?",
+      "B: Nein, aber ich möchte das gern ausprobieren.",
+      "A: Am Freitag gibt es einen Kurs für Anfänger.",
+      "B: Prima, dann melde ich mich für den Kurs an."
+    ],
+    [
+      "A: Wie oft gehst du joggen?",
+      "B: Zweimal pro Woche, meistens im Park.",
+      "A: Wie lange läufst du dort?",
+      "B: Ungefähr dreißig Minuten."
+    ],
+    [
+      "A: Können wir morgen Eislaufen gehen?",
+      "B: Gern, aber ich habe keine Schlittschuhe.",
+      "A: Kein Problem, du kannst welche in der Eishalle ausleihen.",
+      "B: Gut, dann treffen wir uns dort um zwei Uhr."
+    ],
+    [
+      "A: Was hast du am Wochenende im Winterurlaub gemacht?",
+      "B: Ich bin mit meiner Familie Ski gefahren.",
+      "A: War das Wetter gut?",
+      "B: Ja, die Sonne hat den ganzen Tag geschienen."
+    ],
+    [
+      "A: Hast du Lust, heute Tischtennis zu spielen?",
+      "B: Ja, aber wo ist der Ball?",
+      "A: Er liegt zusammen mit den Schlägern in meiner Tasche.",
+      "B: Dann können wir gleich anfangen."
+    ],
+    [
+      "A: Welchen Sport machst du am liebsten?",
+      "B: Ich reite gern und besuche jeden Samstag einen Reitkurs.",
+      "A: Wie heißt dein Pferd?",
+      "B: Es heißt Stern und ist sehr ruhig."
     ]
   ];
 
@@ -605,12 +737,12 @@
   let streak = statistics.currentResults.streak;
 
   function emptyResults() {
-    return { attempts: 0, correct: 0, streak: 0, bestStreak: 0 };
+    return { attempts: 0, correct: 0, firstTry: 0, streak: 0, bestStreak: 0 };
   }
 
   function loadStatistics() {
     const empty = {
-      version: 1, firstAttempt: null, lastAttempt: null,
+      version: 2, firstAttempt: null, lastAttempt: null,
       total: emptyResults(), currentResults: emptyResults(),
       modes: Object.fromEntries(Object.keys(modeLabels).map((mode) => [mode, emptyResults()]))
     };
@@ -621,25 +753,34 @@
       const validResults = (result) => result &&
         ["attempts", "correct", "streak", "bestStreak"].every((key) =>
           Number.isSafeInteger(result[key]) && result[key] >= 0) &&
+        (data.version === 1 ||
+          (Number.isSafeInteger(result.firstTry) && result.firstTry >= 0 && result.firstTry <= result.correct)) &&
         result.correct <= result.attempts && result.streak <= result.bestStreak &&
         result.bestStreak <= result.correct;
       const validDate = (value) => typeof value === "string" &&
         Number.isFinite(Date.parse(value));
-      if (!data || data.version !== 1 || !validResults(data.total) || !data.modes ||
+      if (!data || ![1, 2].includes(data.version) || !validResults(data.total) || !data.modes ||
           (data.currentResults !== undefined &&
             (!validResults(data.currentResults) ||
               data.currentResults.attempts > data.total.attempts ||
-              data.currentResults.correct > data.total.correct)) ||
+              data.currentResults.correct > data.total.correct ||
+              (data.version === 2 && data.currentResults.firstTry > data.total.firstTry))) ||
           !Object.keys(modeLabels).every((mode) => validResults(data.modes[mode])) ||
           (data.total.attempts === 0
             ? data.firstAttempt !== null || data.lastAttempt !== null
             : !validDate(data.firstAttempt) || !validDate(data.lastAttempt) ||
               Date.parse(data.firstAttempt) > Date.parse(data.lastAttempt)) ||
-          ["attempts", "correct"].some((key) =>
+          (data.version === 1 ? ["attempts", "correct"] : ["attempts", "correct", "firstTry"]).some((key) =>
             Object.keys(modeLabels).reduce((sum, mode) => sum + data.modes[mode][key], 0) !== data.total[key])) {
         throw new Error("Érvénytelen statisztikai adatok.");
       }
       if (data.currentResults === undefined) data.currentResults = { ...data.total };
+      if (data.version === 1) {
+        for (const result of [data.total, data.currentResults, ...Object.values(data.modes)]) {
+          result.firstTry = 0;
+        }
+        data.version = 2;
+      }
       return data;
     } catch (error) {
       canSaveStatistics = false;
@@ -655,7 +796,7 @@
   }
 
   function resultText(result) {
-    return result.correct + "/" + result.attempts + " · Találati arány: " +
+    return result.correct + "/" + result.attempts + " · Elsőre helyes: " + result.firstTry + " · Találati arány: " +
       accuracy(result) + " · Legjobb sorozat: " + result.bestStreak;
   }
 
@@ -669,7 +810,7 @@
     Object.entries(modeLabels).forEach(([mode, label]) => {
       const result = statistics.modes[mode];
       const row = document.createElement("tr");
-      [label, result.correct + "/" + result.attempts, accuracy(result), result.bestStreak]
+      [label, result.correct + "/" + result.attempts, result.firstTry, accuracy(result), result.bestStreak]
         .forEach((value) => {
           const cell = document.createElement("td");
           cell.textContent = value;
@@ -679,13 +820,14 @@
     });
   }
 
-  function recordResult(mode, correct) {
+  function recordResult(mode, correct, firstTry) {
     const now = new Date().toISOString();
     if (statistics.firstAttempt === null) statistics.firstAttempt = now;
     statistics.lastAttempt = now;
     for (const result of [statistics.currentResults, statistics.total, statistics.modes[mode]]) {
       result.attempts++;
       if (correct) result.correct++;
+      if (firstTry) result.firstTry++;
       result.streak = correct ? result.streak + 1 : 0;
       result.bestStreak = Math.max(result.bestStreak, result.streak);
     }
@@ -1033,7 +1175,7 @@
       });
     }
     if (!solutionRevealed) {
-      recordResult(current.mode, correct);
+      recordResult(current.mode, correct, correct && !questionHadError);
     }
 
     const title = document.createElement("strong");
@@ -1220,6 +1362,7 @@
       "",
       "Minden ellenőrzés egy próbálkozás, a javítások is.",
       "A megoldás felfedése utáni próbálkozások nem számítanak bele.",
+      "Az elsőre helyes válaszokat csak ennek a számlálónak a bevezetése óta számoljuk.",
       "A feladattípusonkénti sorozat az adott típus egymást követő próbálkozásaira vonatkozik.",
       "Ez a jelentés csak az ebben a böngészőben gyűjtött eredményeket tartalmazza."
     ].join("\r\n");
