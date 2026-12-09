@@ -56,6 +56,11 @@
   .menu button { text-align: left; }
   .menu button small { display: block; font-weight: 400; }
   .menu-note { margin-top: 20px !important; font-size: .9rem; }
+  .statistics { margin-top: 20px; }
+  .statistics summary { cursor: pointer; font-weight: 800; }
+  .statistics table { min-width: 520px; margin-top: 12px; }
+  .statistics th, .statistics td { padding: 8px; text-align: left; }
+  .storage-notice:not(:empty) { margin: 12px; padding: 12px; background: #fff0d6; color: #643c13; }
   .back-button { background: #eee8ff; color: #3b207d; box-shadow: 0 4px 0 #c9b9ee; }
   .back-button:hover { background: #ded4fa; }
   .prompt {
@@ -214,8 +219,21 @@
     <button type="button" data-mode="sentence">Mondatalkotás <small>Mondatok írása Präsensben és Perfektben</small></button>
     <button type="button" data-mode="dialogue">Párbeszéd rendezése <small>Mondatok helyes sorrendbe állítása</small></button>
     <button type="button" data-mode="mixed">Véletlenszerű <small>Az összes feladattípus vegyesen</small></button>
-    <p class="menu-note">A találatok és a sorozat feladattípus váltásakor megmaradnak. Oldalfrissítéskor nullázódnak.</p>
+    <p class="menu-note">Az eredmények és a sorozat automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
+    <details class="statistics">
+      <summary>Elmentett statisztikák</summary>
+      <p id="statisticsSummary"></p>
+      <div class="table-scroll">
+        <table aria-label="Eredmények feladattípusonként">
+          <thead><tr><th>Feladattípus</th><th>Helyes / összes</th><th>Találati arány</th><th>Legjobb sorozat</th></tr></thead>
+          <tbody id="statisticsRows"></tbody>
+        </table>
+      </div>
+      <button type="button" id="downloadStatistics">Eredmények letöltése (TXT)</button>
+      <p>A letöltött jelentést elküldheted a szülődnek. Minden ellenőrzés egy próbálkozásnak számít, a javítások is, kivéve a megoldás felfedése után.</p>
+    </details>
   </section>
+  <p class="storage-notice" id="storageNotice" role="alert"></p>
   <section class="game" id="game" aria-label="Gyakorlás" hidden>
     <div class="prompt">
       <p id="promptLabel">A következő ige</p>
@@ -568,9 +586,117 @@
   let dialogueOrder = [];
   const incorrectSentences = new Set();
   let completedQuestions = 0;
-  let attempts = 0;
-  let correctAnswers = 0;
-  let streak = 0;
+  const statisticsKey = "nemet-kuldetes-statistics-v1";
+  const modeLabels = {
+    verb: "Igék",
+    vocabulary: "Szókincs",
+    possessive: "Birtokos névelők",
+    perfekt: "Perfekt mondatok",
+    sport: "Sportágak",
+    reading: "Szövegértés",
+    sentence: "Mondatalkotás",
+    dialogue: "Párbeszéd rendezése"
+  };
+  let canSaveStatistics = true;
+  const statistics = loadStatistics();
+  let attempts = statistics.total.attempts;
+  let correctAnswers = statistics.total.correct;
+  let streak = statistics.total.streak;
+
+  function emptyResults() {
+    return { attempts: 0, correct: 0, streak: 0, bestStreak: 0 };
+  }
+
+  function loadStatistics() {
+    const empty = {
+      version: 1, firstAttempt: null, lastAttempt: null,
+      total: emptyResults(),
+      modes: Object.fromEntries(Object.keys(modeLabels).map((mode) => [mode, emptyResults()]))
+    };
+    try {
+      const saved = localStorage.getItem(statisticsKey);
+      if (saved === null) return empty;
+      const data = JSON.parse(saved);
+      const validResults = (result) => result &&
+        ["attempts", "correct", "streak", "bestStreak"].every((key) =>
+          Number.isSafeInteger(result[key]) && result[key] >= 0) &&
+        result.correct <= result.attempts && result.streak <= result.bestStreak &&
+        result.bestStreak <= result.correct;
+      const validDate = (value) => typeof value === "string" &&
+        Number.isFinite(Date.parse(value));
+      if (!data || data.version !== 1 || !validResults(data.total) || !data.modes ||
+          !Object.keys(modeLabels).every((mode) => validResults(data.modes[mode])) ||
+          (data.total.attempts === 0
+            ? data.firstAttempt !== null || data.lastAttempt !== null
+            : !validDate(data.firstAttempt) || !validDate(data.lastAttempt) ||
+              Date.parse(data.firstAttempt) > Date.parse(data.lastAttempt)) ||
+          ["attempts", "correct"].some((key) =>
+            Object.keys(modeLabels).reduce((sum, mode) => sum + data.modes[mode][key], 0) !== data.total[key])) {
+        throw new Error("Érvénytelen statisztikai adatok.");
+      }
+      return data;
+    } catch (error) {
+      canSaveStatistics = false;
+      console.error("A statisztikák betöltése sikertelen.", error);
+      document.querySelector("#storageNotice").textContent =
+        "Az elmentett statisztikákat nem sikerült betölteni. A korábbi adatokat nem írjuk felül. Az új eredmények csak az oldal bezárásáig maradnak meg; töltsd le őket TXT-ben.";
+      return empty;
+    }
+  }
+
+  function accuracy(result) {
+    return result.attempts ? (100 * result.correct / result.attempts).toFixed(1) + "%" : "–";
+  }
+
+  function resultText(result) {
+    return result.correct + "/" + result.attempts + " · Találati arány: " +
+      accuracy(result) + " · Legjobb sorozat: " + result.bestStreak;
+  }
+
+  function renderStatistics() {
+    score.textContent = correctAnswers + "/" + attempts;
+    streakDisplay.textContent = streak;
+    document.querySelector("#statisticsSummary").textContent =
+      "Összesen: " + resultText(statistics.total);
+    const rows = document.querySelector("#statisticsRows");
+    rows.replaceChildren();
+    Object.entries(modeLabels).forEach(([mode, label]) => {
+      const result = statistics.modes[mode];
+      const row = document.createElement("tr");
+      [label, result.correct + "/" + result.attempts, accuracy(result), result.bestStreak]
+        .forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+      rows.append(row);
+    });
+  }
+
+  function recordResult(mode, correct) {
+    const now = new Date().toISOString();
+    if (statistics.firstAttempt === null) statistics.firstAttempt = now;
+    statistics.lastAttempt = now;
+    for (const result of [statistics.total, statistics.modes[mode]]) {
+      result.attempts++;
+      if (correct) result.correct++;
+      result.streak = correct ? result.streak + 1 : 0;
+      result.bestStreak = Math.max(result.bestStreak, result.streak);
+    }
+    attempts = statistics.total.attempts;
+    correctAnswers = statistics.total.correct;
+    streak = statistics.total.streak;
+    renderStatistics();
+    if (!canSaveStatistics) return;
+    try {
+      localStorage.setItem(statisticsKey, JSON.stringify(statistics));
+      document.querySelector("#storageNotice").textContent = "";
+    } catch (error) {
+      console.error("A statisztikák mentése sikertelen.", error);
+      document.querySelector("#storageNotice").textContent =
+        "A statisztikákat nem sikerült menteni a böngészőbe. Az oldal bezárása előtt töltsd le az eredményeket TXT-ben.";
+    }
+  }
 
   function normalize(value) {
     return value.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
@@ -897,11 +1023,7 @@
       });
     }
     if (!solutionRevealed) {
-      attempts++;
-      streak = correct ? streak + 1 : 0;
-      if (correct) correctAnswers++;
-      score.textContent = correctAnswers + "/" + attempts;
-      streakDisplay.textContent = streak;
+      recordResult(current.mode, correct);
     }
 
     const title = document.createElement("strong");
@@ -1057,6 +1179,37 @@
       const fieldset = event.target.closest("fieldset");
       if (fieldset) fieldset.removeAttribute("aria-invalid");
     }
+  });
+
+  renderStatistics();
+
+  document.querySelector("#downloadStatistics").addEventListener("click", () => {
+    const formatDate = (value) => value ? new Date(value).toLocaleString("hu-HU") : "Még nincs próbálkozás";
+    const report = [
+      "Német ige-küldetés – eredmények",
+      "Jelentés készült: " + new Date().toLocaleString("hu-HU"),
+      "Első próbálkozás: " + formatDate(statistics.firstAttempt),
+      "Utolsó próbálkozás: " + formatDate(statistics.lastAttempt),
+      "",
+      "Összesen: " + resultText(statistics.total),
+      "Jelenlegi sorozat: " + statistics.total.streak,
+      "",
+      "Feladattípusonként:",
+      ...Object.entries(modeLabels).map(([mode, label]) => label + ": " + resultText(statistics.modes[mode])),
+      "",
+      "Minden ellenőrzés egy próbálkozás, a javítások is.",
+      "A megoldás felfedése utáni próbálkozások nem számítanak bele.",
+      "A feladattípusonkénti sorozat az adott típus egymást követő próbálkozásaira vonatkozik.",
+      "Ez a jelentés csak az ebben a böngészőben gyűjtött eredményeket tartalmazza."
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", report], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "nemet-eredmenyek-" + new Date().toISOString().slice(0, 10) + ".txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   menu.querySelectorAll("button[data-mode]").forEach((button) => {
