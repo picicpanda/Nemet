@@ -219,7 +219,8 @@
     <button type="button" data-mode="sentence">Mondatalkotás <small>Mondatok írása Präsensben és Perfektben</small></button>
     <button type="button" data-mode="dialogue">Párbeszéd rendezése <small>Mondatok helyes sorrendbe állítása</small></button>
     <button type="button" data-mode="mixed">Véletlenszerű <small>Az összes feladattípus vegyesen</small></button>
-    <p class="menu-note">Az eredmények és a sorozat automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
+    <p class="menu-note">Az eredmények és a sorozat automatikusan megmaradnak ebben a böngészőben, oldalfrissítés után is. Az aktuális eredmények nullázása csak a felső találat- és sorozatszámlálót indítja újra; az összesített statisztika megmarad. Másik eszközre nem szinkronizálódnak. A böngésző adatainak törlése a statisztikákat is törli. A megoldás felfedése utáni próbálkozások nem számítanak bele.</p>
+    <button type="button" class="back-button" id="resetCurrentResults">Aktuális eredmények nullázása</button>
     <details class="statistics">
       <summary>Elmentett statisztikák</summary>
       <p id="statisticsSummary"></p>
@@ -599,9 +600,9 @@
   };
   let canSaveStatistics = true;
   const statistics = loadStatistics();
-  let attempts = statistics.total.attempts;
-  let correctAnswers = statistics.total.correct;
-  let streak = statistics.total.streak;
+  let attempts = statistics.currentResults.attempts;
+  let correctAnswers = statistics.currentResults.correct;
+  let streak = statistics.currentResults.streak;
 
   function emptyResults() {
     return { attempts: 0, correct: 0, streak: 0, bestStreak: 0 };
@@ -610,7 +611,7 @@
   function loadStatistics() {
     const empty = {
       version: 1, firstAttempt: null, lastAttempt: null,
-      total: emptyResults(),
+      total: emptyResults(), currentResults: emptyResults(),
       modes: Object.fromEntries(Object.keys(modeLabels).map((mode) => [mode, emptyResults()]))
     };
     try {
@@ -625,6 +626,10 @@
       const validDate = (value) => typeof value === "string" &&
         Number.isFinite(Date.parse(value));
       if (!data || data.version !== 1 || !validResults(data.total) || !data.modes ||
+          (data.currentResults !== undefined &&
+            (!validResults(data.currentResults) ||
+              data.currentResults.attempts > data.total.attempts ||
+              data.currentResults.correct > data.total.correct)) ||
           !Object.keys(modeLabels).every((mode) => validResults(data.modes[mode])) ||
           (data.total.attempts === 0
             ? data.firstAttempt !== null || data.lastAttempt !== null
@@ -634,6 +639,7 @@
             Object.keys(modeLabels).reduce((sum, mode) => sum + data.modes[mode][key], 0) !== data.total[key])) {
         throw new Error("Érvénytelen statisztikai adatok.");
       }
+      if (data.currentResults === undefined) data.currentResults = { ...data.total };
       return data;
     } catch (error) {
       canSaveStatistics = false;
@@ -677,16 +683,20 @@
     const now = new Date().toISOString();
     if (statistics.firstAttempt === null) statistics.firstAttempt = now;
     statistics.lastAttempt = now;
-    for (const result of [statistics.total, statistics.modes[mode]]) {
+    for (const result of [statistics.currentResults, statistics.total, statistics.modes[mode]]) {
       result.attempts++;
       if (correct) result.correct++;
       result.streak = correct ? result.streak + 1 : 0;
       result.bestStreak = Math.max(result.bestStreak, result.streak);
     }
-    attempts = statistics.total.attempts;
-    correctAnswers = statistics.total.correct;
-    streak = statistics.total.streak;
+    attempts = statistics.currentResults.attempts;
+    correctAnswers = statistics.currentResults.correct;
+    streak = statistics.currentResults.streak;
     renderStatistics();
+    saveStatistics();
+  }
+
+  function saveStatistics() {
     if (!canSaveStatistics) return;
     try {
       localStorage.setItem(statisticsKey, JSON.stringify(statistics));
@@ -1183,6 +1193,15 @@
 
   renderStatistics();
 
+  document.querySelector("#resetCurrentResults").addEventListener("click", () => {
+    statistics.currentResults = emptyResults();
+    attempts = 0;
+    correctAnswers = 0;
+    streak = 0;
+    renderStatistics();
+    saveStatistics();
+  });
+
   document.querySelector("#downloadStatistics").addEventListener("click", () => {
     const formatDate = (value) => value ? new Date(value).toLocaleString("hu-HU") : "Még nincs próbálkozás";
     const report = [
@@ -1192,7 +1211,9 @@
       "Utolsó próbálkozás: " + formatDate(statistics.lastAttempt),
       "",
       "Összesen: " + resultText(statistics.total),
-      "Jelenlegi sorozat: " + statistics.total.streak,
+      "Összesített sorozat: " + statistics.total.streak,
+      "Aktuális eredmények: " + resultText(statistics.currentResults),
+      "Aktuális sorozat: " + statistics.currentResults.streak,
       "",
       "Feladattípusonként:",
       ...Object.entries(modeLabels).map(([mode, label]) => label + ": " + resultText(statistics.modes[mode])),
